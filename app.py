@@ -22,7 +22,7 @@ def _patched_torch_load(*args, **kwargs):
 torch.load = _patched_torch_load
 
 # Add yolov5 path to sys.path
-YOLOV5_DIR = os.path.join(os.path.dirname(__file__), 'Ripeness_PalmOil_Detection', 'yolov5')
+YOLOV5_DIR = os.path.join(os.path.dirname(__file__), 'models', 'yolov5')
 sys.path.insert(0, YOLOV5_DIR)
 
 app = Flask(__name__, static_folder='static')
@@ -35,8 +35,8 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 # Model path
-MODEL_PATH = os.path.join('Ripeness_PalmOil_Detection', 'weights', 'YOLOv5-CBAM-TR-BiFPN.pt')
-YOLOV5_PATH = os.path.join('Ripeness_PalmOil_Detection', 'yolov5')
+MODEL_PATH = os.path.join('models', 'weights', 'YOLOv5-CBAM-TR-BiFPN.pt')
+YOLOV5_PATH = os.path.join('models', 'yolov5')
 
 # Global model variable and loading state
 model = None

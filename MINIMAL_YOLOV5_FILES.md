@@ -5,7 +5,7 @@ To load a custom YOLOv5 model, we need these essential files:
 ## Essential Files (Must Keep):
 
 ```
-Ripeness_PalmOil_Detection/
+models/
 ├── weights/
 │   └── YOLOv5-CBAM-TR-BiFPN.pt  (109MB - the model)
 └── yolov5/

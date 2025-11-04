@@ -5,8 +5,6 @@ __pycache__/
 *.so
 .Python
 venv/
-venv/
-ven/
 env/
 ENV/
 .venv
@@ -37,5 +35,5 @@ Thumbs.db
 
 # Model files (if too large, use Git LFS)
 # Uncomment if you want to exclude model files
-# Ripeness_PalmOil_Detection/weights/*.pt
+# models/weights/*.pt
 

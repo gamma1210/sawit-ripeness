@@ -1,10 +1,10 @@
 #!/bin/bash
-# Script to remove unnecessary files from Ripeness_PalmOil_Detection
+# Script to remove unnecessary files from models folder
 # Keeps only: weights/ and essential yolov5 files needed for model loading
 
-cd "$(dirname "$0")/Ripeness_PalmOil_Detection" || exit 1
+cd "$(dirname "$0")/models" || exit 1
 
-echo "Cleaning up Ripeness_PalmOil_Detection folder..."
+echo "Cleaning up models folder..."
 
 # Remove root level unnecessary files
 echo "Removing root level files..."

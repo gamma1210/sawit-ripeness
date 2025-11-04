@@ -120,7 +120,7 @@ See `RAILWAY_DEPLOYMENT.md` for complete step-by-step instructions.
 
 ### Important Notes
 
-- **Model File**: Make sure `Ripeness_PalmOil_Detection/weights/YOLOv5-CBAM-TR-BiFPN.pt` is committed to GitHub (109MB upload may take time)
+- **Model File**: Make sure `models/weights/YOLOv5-CBAM-TR-BiFPN.pt` is committed to GitHub (109MB upload may take time)
 - **Port**: The app automatically uses the `PORT` environment variable ✅
 - **Dependencies**: Railway installs from `requirements.txt` automatically ✅
 

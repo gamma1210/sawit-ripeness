@@ -1,8 +1,8 @@
 #!/bin/bash
-# Script to remove unnecessary files from Ripeness_PalmOil_Detection
+# Script to remove unnecessary files from models folder
 # Keep only: weights/, yolov5/ (essential files only)
 
-cd Ripeness_PalmOil_Detection
+cd models
 
 # Remove unnecessary files at root
 rm -f PalmOil_Detection.py
