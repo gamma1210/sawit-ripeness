@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palm Fruit Ripeness Detector</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Palm Fruit Ripeness Detector </h1>
+            <p>Made by Annabel</p>
+        </header>
+
+        <main>
+            <div class="model-loading-section" id="modelLoadingSection" style="display: none;">
+                <div class="loading-indicator">
+                    <div class="spinner"></div>
+                    <p>Loading YOLOv5 Model...</p>
+                </div>
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <span>Model Loading Logs</span>
+                    </div>
+                    <div class="terminal" id="modelLogsTerminal">
+                        <div class="terminal-line">Waiting for model to start loading...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <div class="upload-content">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p>Click to upload or drag and drop</p>
+                        <p class="file-info">PNG, JPG, JPEG up to 10MB</p>
+                    </div>
+                </div>
+
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <div class="image-container">
+                        <img id="previewImage" alt="Preview">
+                        <canvas id="boundingBoxCanvas"></canvas>
+                    </div>
+                    <button class="btn-secondary" id="removeImage">Remove Image</button>
+                </div>
+            </div>
+
+            <button class="btn-primary" id="detectBtn" disabled>Detect Ripeness</button>
+
+            <div class="result-section" id="resultSection" style="display: none;">
+                <div class="result-card">
+                    <h2>Detection Result</h2>
+                    <div class="result-content">
+                        <div class="ripeness-badge" id="ripenessBadge"></div>
+                        <div class="confidence-score">
+                            <span>Confidence: </span>
+                            <span id="confidenceValue"></span>
+                        </div>
+                        <div class="detections-count" id="detectionsCount" style="display: none;">
+                            <span>Fruits Detected: </span>
+                            <span id="detectionsValue"></span>
+                        </div>
+                        <!-- <div class="details">
+                            <div class="detail-item">
+                                <span class="label">Detection Method:</span>
+                                <span>YOLOv5 Model</span>
+                            </div>
+                        </div> -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading" id="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p>Analyzing image...</p>
+            </div>
+
+            <div class="error" id="error" style="display: none;"></div>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
+
