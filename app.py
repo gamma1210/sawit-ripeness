@@ -12,8 +12,13 @@ import threading
 from io import StringIO
 from contextlib import redirect_stdout, redirect_stderr
 
+# Add yolov5 path to sys.path first
+YOLOV5_DIR = os.path.join(os.path.dirname(__file__), 'models', 'yolov5')
+sys.path.insert(0, YOLOV5_DIR)
+
 # Patch torch.load to handle PyTorch 2.6+ weights_only requirement
-# This is needed because YOLOv5 model weights require weights_only=False
+# This must be done after adding yolov5 to path but before importing from it
+# YOLOv5 model weights require weights_only=False
 _original_torch_load = torch.load
 def _patched_torch_load(*args, **kwargs):
     if 'weights_only' not in kwargs:
@@ -21,9 +26,14 @@ def _patched_torch_load(*args, **kwargs):
     return _original_torch_load(*args, **kwargs)
 torch.load = _patched_torch_load
 
-# Add yolov5 path to sys.path
-YOLOV5_DIR = os.path.join(os.path.dirname(__file__), 'models', 'yolov5')
-sys.path.insert(0, YOLOV5_DIR)
+# Also patch it in the torch module to ensure it's used everywhere
+import torch.serialization
+_original_torch_serialization_load = torch.serialization.load
+def _patched_torch_serialization_load(*args, **kwargs):
+    if 'weights_only' not in kwargs:
+        kwargs['weights_only'] = False
+    return _original_torch_serialization_load(*args, **kwargs)
+torch.serialization.load = _patched_torch_serialization_load
 
 app = Flask(__name__, static_folder='static')
 CORS(app)
@@ -95,11 +105,16 @@ def load_model():
             with redirect_stdout(stdout_capture), redirect_stderr(stderr_capture):
                 # Load model directly using attempt_load (more efficient, doesn't need full hub interface)
                 from models.experimental import attempt_load
+                from models.common import AutoShape
                 from utils.torch_utils import select_device
                 
                 device = select_device('')
                 model = attempt_load(MODEL_PATH, device=device)
                 model.eval()  # Set to evaluation mode
+                
+                # Wrap model with AutoShape to handle numpy/PIL inputs
+                # This allows the model to accept numpy arrays, PIL Images, etc.
+                model = AutoShape(model)
             
             # Capture logs from stdout and stderr
             stdout_output = stdout_capture.getvalue()
@@ -295,17 +310,42 @@ def model_status():
         })
 
 if __name__ == '__main__':
-    # Start model loading in background thread
-    def load_model_background():
-        load_model()
-    
-    model_thread = threading.Thread(target=load_model_background, daemon=True)
-    model_thread.start()
-    
-    # Get port from environment variable (for production) or default to 5000
-    port = int(os.environ.get('PORT', 5000))
-    host = os.environ.get('HOST', '0.0.0.0')
-    debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
-    
-    app.run(host=host, port=port, debug=debug)
+    try:
+        # Start model loading in background thread
+        def load_model_background():
+            load_model()
+        
+        model_thread = threading.Thread(target=load_model_background, daemon=True)
+        model_thread.start()
+        
+        # Get port from environment variable (for production) or default to 5002
+        # Note: Port 5000 is often used by macOS AirPlay Receiver
+        port = int(os.environ.get('PORT', 5002))
+        host = os.environ.get('HOST', '127.0.0.1')
+        debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+        
+        print(f"Starting Flask app on {host}:{port}")
+        try:
+            app.run(host=host, port=port, debug=debug, use_reloader=False)
+        except OSError as port_error:
+            if "Address already in use" in str(port_error) or "address already in use" in str(port_error):
+                print(f"\n⚠️  Port {port} is already in use!")
+                print(f"On macOS, port 5000 is often used by AirPlay Receiver.")
+                print(f"\nSolutions:")
+                print(f"  1. Use a different port: PORT=5002 python app.py")
+                print(f"  2. Disable AirPlay Receiver: System Settings → General → AirDrop & Handoff → AirPlay Receiver")
+                raise
+    except OSError as e:
+        if "Address already in use" in str(e) or "address already in use" in str(e):
+            print(f"ERROR: Port {port} is already in use. Please kill the process using it or use a different port.")
+            print(f"To find and kill the process: lsof -ti:{port} | xargs kill -9")
+            print(f"Or set a different port: PORT=5002 python app.py")
+        else:
+            print(f"ERROR: {e}")
+        sys.exit(1)
+    except Exception as e:
+        print(f"ERROR: Failed to start app: {e}")
+        import traceback
+        traceback.print_exc()
+        sys.exit(1)
 

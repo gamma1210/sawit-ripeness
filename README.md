@@ -37,13 +37,15 @@ python app.py
 
 2. Open your browser and navigate to:
 ```
-http://127.0.0.1:5000
+http://127.0.0.1:5002
 ```
 or
 ```
-http://localhost:5000
+http://localhost:5002
 ```
 (If `localhost` doesn't work, use `127.0.0.1` instead)
+
+**Note:** The default port is 5002 instead of 5000 because macOS AirPlay Receiver often uses port 5000.
 
 ## How It Works
 
@@ -64,7 +66,7 @@ The algorithm analyzes the average color values and brightness of the uploaded i
 ## Example API Usage
 
 ```bash
-curl -X POST http://localhost:5000/api/detect \
+curl -X POST http://localhost:5002/api/detect \
   -F "image=@path/to/your/image.jpg"
 ```
 
